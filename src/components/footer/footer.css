@@ -20,7 +20,7 @@
 }
 
 .footer-header {
-  color: var(--clr-footer-header);
+  color: var(--clr-accent);
   display: inline;
   text-align: inherit;
   text-wrap: inherit;
