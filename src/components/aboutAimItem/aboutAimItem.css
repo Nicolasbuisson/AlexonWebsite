@@ -1,8 +1,31 @@
 .about-aim-item-wrapper {
-  display: grid;
-  grid-template-rows: subgrid;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.about-aim-item-reversed {
+  flex-direction: row-reverse;
+}
+
+/* 50/50 split between the text and the image */
+.about-aim-item-text,
+.about-aim-item-image {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.about-aim-item-text {
+  display: flex;
+  flex-direction: column;
   gap: 0.5rem;
-  grid-row: span 3;
+}
+
+.about-aim-item-image {
+  width: 100%;
+  height: auto;
+  max-height: 340px;
+  object-fit: cover;
 }
 
 .about-aim-item-heading {
@@ -16,4 +39,18 @@
 
 .about-aim-item-description {
   text-wrap: pretty;
+}
+
+/* stack with the text above the image */
+@media (width <= 780px) {
+  .about-aim-item-wrapper,
+  .about-aim-item-reversed {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .about-aim-item-text,
+  .about-aim-item-image {
+    flex: none;
+  }
 }

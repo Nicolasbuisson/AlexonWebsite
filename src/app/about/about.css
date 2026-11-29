@@ -48,26 +48,6 @@
   margin-inline: auto;
 }
 
-.about-aim-text {
-  display: grid;
-  align-items: start;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-}
-
-.about-aim-text h4 {
-  grid-column: 1/-1;
-  text-transform: uppercase;
-  font-weight: 600;
-  font-size: var(--fs-h3);
-}
-
-@media (width <= 780px) {
-  .about-aim-text {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (width <= 580px) {
   .about-container {
     --about-grid-template-columns: 1fr;

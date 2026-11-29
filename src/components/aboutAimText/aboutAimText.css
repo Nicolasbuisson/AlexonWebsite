@@ -1,3 +1,20 @@
+.about-aim-text {
+  display: grid;
+  gap: 3rem;
+}
+
+@media (width <= 780px) {
+  .about-aim-text {
+    gap: 2rem;
+  }
+}
+
+.about-aim-text h4 {
+  text-transform: uppercase;
+  font-weight: 600;
+  font-size: var(--fs-h3);
+}
+
 /* staggered item reveal - the per-item transition-delay is set inline */
 .about-aim-text .about-aim-item-wrapper {
   opacity: 0;
