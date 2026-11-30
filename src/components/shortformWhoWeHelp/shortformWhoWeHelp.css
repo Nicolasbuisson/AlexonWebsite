@@ -1,0 +1,81 @@
+.shortform-who-we-help-section {
+  background-color: var(--clr-light);
+  color: var(--clr-dark);
+  text-align: center;
+  padding-block: var(--section-padding-block);
+  padding-inline: var(--section-padding-inline);
+}
+
+.shortform-who-we-help-section h2 span {
+  color: var(--clr-accent);
+  font-weight: inherit;
+}
+
+.shortform-who-we-help-highlight {
+  color: var(--clr-accent);
+}
+
+.shortform-who-we-help-grid {
+  margin-block: 3rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4rem 2rem;
+}
+
+@media (width < 880px) {
+  .shortform-who-we-help-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.shortform-who-we-help-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Portrait videos get very tall at full column width, so cap their size */
+.shortform-who-we-help-item video {
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 9/16;
+  object-fit: cover;
+  border-radius: 24px;
+  transition: transform 200ms ease-in-out;
+  pointer-events: all;
+  margin-bottom: 1rem;
+}
+
+.shortform-who-we-help-item video:hover {
+  transform: scale(1.04);
+}
+
+.shortform-who-we-help-item h3 {
+  color: var(--clr-accent);
+  font-size: var(--fs-h4);
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.shortform-who-we-help-item p {
+  max-width: 40ch;
+  text-wrap: balance;
+}
+
+@media (520px <= width < 880px) {
+  .shortform-who-we-help-item {
+    flex-direction: row;
+    justify-content: center;
+    gap: 2rem;
+    text-align: left;
+  }
+
+  .shortform-who-we-help-item:nth-child(odd) {
+    flex-direction: row-reverse;
+  }
+
+  .shortform-who-we-help-item video {
+    flex: 0 0 clamp(160px, 40%, 240px);
+    margin-bottom: 0;
+  }
+}

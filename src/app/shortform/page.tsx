@@ -7,6 +7,7 @@ import { Accordion } from "../../components/accordion/accordion";
 import { faqs } from "../../resources/faq.json";
 import { ShortFormProcess } from "../../components/shortformProcess/shortformProcess";
 import { ShortformGuarantee } from "../../components/shortformGuarantee/shortfromGuarantee";
+import { ShortformWhoWeHelp } from "../../components/shortformWhoWeHelp/shortformWhoWeHelp";
 import { Testimonials } from "../../components/testimonials/testimonials";
 import { testimonials } from "../../resources/testimonials.json";
 import { Statistic } from "../../components/statistic/statistic";
@@ -198,56 +199,7 @@ function ShortForm() {
       <div className="shortform-guarantee-wrapper">
         <ShortformGuarantee />
       </div>
-      <section className="shortform-who-we-help-section">
-        <h2>Who we've helped</h2>
-        <div className="shortform-who-we-help-video-container">
-          <video
-            src={
-              "https://d128kbp85lo7cj.cloudfront.net/shortform/Weekenders.webm"
-            }
-            muted
-            autoPlay
-            loop
-            playsInline
-          ></video>
-          <video
-            src={
-              "https://d128kbp85lo7cj.cloudfront.net/shortform/AlexParentsAdvice.webm"
-            }
-            muted
-            autoPlay
-            loop
-            playsInline
-          ></video>
-          <video
-            src={
-              "https://d128kbp85lo7cj.cloudfront.net/shortform/Montgolfieeres.webm"
-            }
-            muted
-            autoPlay
-            loop
-            playsInline
-          ></video>
-          <video
-            src={
-              "https://d128kbp85lo7cj.cloudfront.net/shortform/DavidTso.webm"
-            }
-            muted
-            autoPlay
-            loop
-            playsInline
-          ></video>
-          <video
-            src={
-              "https://d128kbp85lo7cj.cloudfront.net/shortform/Weekenders.webm"
-            }
-            muted
-            autoPlay
-            loop
-            playsInline
-          ></video>
-        </div>
-      </section>
+      <ShortformWhoWeHelp />
       <Testimonials testimonials={testimonials} />
       <section className="shortform-faq-section">
         <div className="shortform-faq-container">
