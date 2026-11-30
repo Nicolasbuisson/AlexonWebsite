@@ -7,10 +7,12 @@ import { gsap } from "gsap";
 
 /** How far past the fold the section has to be before it reveals, in px. */
 const REVEAL_INSET = 220;
-/** How far it rises on the way in, in px. Positive is below its own place. */
-const SECTION_RISE = 100;
+/** How far each item rises on the way in, in px. Positive is below its own place. */
+const ITEM_RISE = 100;
 /** Seconds. Not a scrub, so this one is played rather than scrolled. */
-const SECTION_FADE = 0.6;
+const ITEM_FADE = 0.6;
+/** Seconds between one item starting and the next: icon, then heading, then text. */
+const ITEM_STAGGER = 0.15;
 
 export const ShortformGuarantee = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -19,22 +21,29 @@ export const ShortformGuarantee = () => {
    * Reveals once and then stops watching -- the same observer-driven reveal the
    * process heading next door uses, rather than a ScrollTrigger, because there
    * is nothing here to scrub against.
+   *
+   * The section itself is what's observed and stays put, so its dark background
+   * and rounded corners are there from the start; only its contents fade in.
    */
   useLayoutEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
-    gsap.set(section, { opacity: 0, y: SECTION_RISE });
+    // The icon, the heading and the paragraph, in document order.
+    const items = section.children;
+
+    gsap.set(items, { opacity: 0, y: ITEM_RISE });
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         // Nothing hides it again, so there is nothing left to watch for.
         observer.disconnect();
-        gsap.to(section, {
+        gsap.to(items, {
           opacity: 1,
           y: 0,
-          duration: SECTION_FADE,
+          duration: ITEM_FADE,
+          stagger: ITEM_STAGGER,
           ease: "power2.out",
         });
       },
@@ -50,7 +59,7 @@ export const ShortformGuarantee = () => {
 
     return () => {
       observer.disconnect();
-      gsap.killTweensOf(section);
+      gsap.killTweensOf(items);
     };
   }, []);
 
