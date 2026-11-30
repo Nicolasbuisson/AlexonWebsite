@@ -29,6 +29,7 @@
   );
 
   background-color: var(--clr-dark);
+  color: var(--clr-light);
   height: var(--menu-height);
 }
 

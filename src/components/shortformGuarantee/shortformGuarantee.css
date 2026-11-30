@@ -2,6 +2,9 @@
   text-align: center;
   padding-block: var(--section-padding-block);
   padding-inline: var(--section-padding-inline);
+  border-radius: 24px 24px 0px 0px;
+  background-color: var(--clr-dark);
+  color: var(--clr-light);
 }
 
 .shortform-guarantee-icon {

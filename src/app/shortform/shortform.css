@@ -1,7 +1,5 @@
 .shortform-container {
   overflow-x: hidden;
-  background-color: var(--clr-dark);
-  color: var(--clr-light);
 }
 
 .shortform-hero-section {
@@ -9,110 +7,28 @@
   height: calc(100vh - var(--menu-height));
   height: calc(100svh - var(--menu-height));
   padding-inline: var(--section-padding-inline);
+  background-color: var(--clr-dark);
+  color: var(--clr-light);
 }
 
-.shortform-work-section {
-  background-color: var(--clr-light);
-  color: var(--clr-dark);
-  text-align: center;
-  padding-block: var(--section-padding-block);
+.shortform-process-section {
   padding-inline: var(--section-padding-inline);
-}
-
-.shortform-work-video-container {
-  margin-block: 3rem;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  justify-items: center;
-  gap: 2rem;
-}
-
-.shortform-work-video-container video {
-  max-width: 100%;
-  aspect-ratio: 9/16;
-  border-radius: 24px;
-  transition: transform 200ms ease-in-out;
-  pointer-events: all;
-}
-
-.shortform-work-video-container video:hover {
-  transform: scale(1.05);
-}
-
-/* 6 columns so each video can span 2 (3 per row) and the last two can span 3,
-   splitting the second row evenly across the full width */
-@media (width <= 1020px) {
-  .shortform-work-video-container {
-    grid-template-columns: repeat(6, 1fr);
-  }
-
-  .shortform-work-video-container video {
-    grid-column: span 2;
-  }
-
-  .shortform-work-video-container video:nth-child(4) {
-    grid-column: 2/4;
-  }
-
-  .shortform-work-video-container video:nth-child(5) {
-    grid-column: 4/6;
-  }
-}
-
-@media (width <= 720px) {
-  .shortform-work-video-container {
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-  }
-
-  .shortform-work-video-container video,
-  .shortform-work-video-container video:nth-child(4) {
-    grid-column: span 2;
-  }
-
-  .shortform-work-video-container video:nth-child(5) {
-    grid-column: 2/4;
-  }
-}
-
-@media (width <= 440px) {
-  .shortform-work-video-container {
-    grid-template-columns: 1fr;
-  }
-  .shortform-work-video-container video,
-  .shortform-work-video-container video:nth-child(4),
-  .shortform-work-video-container video:nth-child(5) {
-    grid-column: auto;
-  }
-}
-
-.parallax-scroll-gallery-wrapper {
-  margin-inline: auto;
-  padding-inline: 6rem;
-}
-
-@media (width < 880px) {
-  .parallax-scroll-gallery-wrapper {
-    padding-inline: 4rem;
-  }
-}
-
-@media (width < 600px) {
-  .parallax-scroll-gallery-wrapper {
-    padding-inline: 2.5rem;
-  }
-}
-
-@media (width < 480px) {
-  .parallax-scroll-gallery-wrapper {
-    padding-inline: 1.5rem;
-  }
+  padding-block: var(--section-padding-block);
+  overflow-x: hidden;
+  background-color: var(--clr-dark);
+  color: var(--clr-light);
 }
 
 .shortform-results-section {
   padding-block: calc(var(--section-padding-block) + 1rem);
   padding-inline: var(--section-padding-inline);
   background-color: unset;
-  background: linear-gradient(0deg, var(--clr-dark) 8%, #1b1b26 60%);
+  background: linear-gradient(
+    0deg,
+    var(--clr-black-gradient-end) 10%,
+    var(--clr-dark) 60%
+  );
+  color: var(--clr-light);
 }
 
 .shortform-results-text {
@@ -156,14 +72,55 @@
   }
 }
 
-.shortform-process-section {
+.shortform-work-section {
+  background-color: var(--clr-light);
+  color: var(--clr-dark);
+  text-align: center;
+}
+
+.shortform-work-section-title-container {
+  padding-block-start: var(--section-padding-block);
+  background-color: var(--clr-black-gradient-end);
+  color: var(--clr-light);
+  border-radius: 0px 0px 24px 24px;
+}
+
+.shortform-work-section-gallery-wrapper {
   padding-inline: var(--section-padding-inline);
-  padding-block: var(--section-padding-block);
-  overflow-x: hidden;
+}
+
+.parallax-scroll-gallery-wrapper {
+  margin-inline: auto;
+  padding-inline: 6rem;
+}
+
+@media (width < 880px) {
+  .parallax-scroll-gallery-wrapper {
+    padding-inline: 4rem;
+  }
+}
+
+@media (width < 600px) {
+  .parallax-scroll-gallery-wrapper {
+    padding-inline: 2.5rem;
+  }
+}
+
+@media (width < 480px) {
+  .parallax-scroll-gallery-wrapper {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* light backdrop so the guarantee section's rounded corners show against
+   the light sections around it instead of the dark page background */
+.shortform-guarantee-wrapper {
+  background-color: var(--clr-light);
 }
 
 .shortform-packages-section {
   background-color: var(--clr-dark);
+  color: var(--clr-light);
   padding-inline: var(--section-padding-inline);
   padding-block-start: var(--section-padding-block);
 }
@@ -195,6 +152,80 @@
 
   .packages-container > * {
     grid-row: 1/3;
+  }
+}
+
+.shortform-who-we-help-section {
+  background-color: var(--clr-light);
+  color: var(--clr-dark);
+  text-align: center;
+  padding-block: var(--section-padding-block);
+  padding-inline: var(--section-padding-inline);
+}
+
+.shortform-who-we-help-video-container {
+  margin-block: 3rem;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  justify-items: center;
+  gap: 2rem;
+}
+
+.shortform-who-we-help-video-container video {
+  max-width: 100%;
+  aspect-ratio: 9/16;
+  border-radius: 24px;
+  transition: transform 200ms ease-in-out;
+  pointer-events: all;
+}
+
+.shortform-who-we-help-video-container video:hover {
+  transform: scale(1.05);
+}
+
+/* 6 columns so each video can span 2 (3 per row) and the last two can span 3,
+   splitting the second row evenly across the full width */
+@media (width <= 1020px) {
+  .shortform-who-we-help-video-container {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .shortform-who-we-help-video-container video {
+    grid-column: span 2;
+  }
+
+  .shortform-who-we-help-video-container video:nth-child(4) {
+    grid-column: 2/4;
+  }
+
+  .shortform-who-we-help-video-container video:nth-child(5) {
+    grid-column: 4/6;
+  }
+}
+
+@media (width <= 720px) {
+  .shortform-who-we-help-video-container {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+
+  .shortform-who-we-help-video-container video,
+  .shortform-who-we-help-video-container video:nth-child(4) {
+    grid-column: span 2;
+  }
+
+  .shortform-who-we-help-video-container video:nth-child(5) {
+    grid-column: 2/4;
+  }
+}
+
+@media (width <= 440px) {
+  .shortform-who-we-help-video-container {
+    grid-template-columns: 1fr;
+  }
+  .shortform-who-we-help-video-container video,
+  .shortform-who-we-help-video-container video:nth-child(4),
+  .shortform-who-we-help-video-container video:nth-child(5) {
+    grid-column: auto;
   }
 }
 

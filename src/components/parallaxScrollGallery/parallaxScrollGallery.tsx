@@ -51,29 +51,29 @@ export const ParallaxScrollGallery = () => {
     <div ref={containerRef} className="parallax-scroll-gallery">
       <ParallaxScrollColumn
         videos={[
-          "https://d128kbp85lo7cj.cloudfront.net/reels/Belcore.mp4",
-          "https://d128kbp85lo7cj.cloudfront.net/reels/Corona.mp4",
-          "https://d128kbp85lo7cj.cloudfront.net/reels/L'Equilibre.mp4",
-          "https://d128kbp85lo7cj.cloudfront.net/reels/Weekenders1.mp4",
+          "https://d128kbp85lo7cj.cloudfront.net/reels/Belcore.webm",
+          "https://d128kbp85lo7cj.cloudfront.net/reels/Corona.webm",
+          "https://d128kbp85lo7cj.cloudfront.net/reels/L'Equilibre.webm",
+          "https://d128kbp85lo7cj.cloudfront.net/reels/Weekenders1.webm",
         ]}
         parallaxCoefficient={y1}
       />
       <ParallaxScrollColumn
         videos={[
-          "https://d128kbp85lo7cj.cloudfront.net/reels/Claptone.mp4",
-          "https://d128kbp85lo7cj.cloudfront.net/reels/Elewana.mp4",
-          "https://d128kbp85lo7cj.cloudfront.net/reels/Prepinson.mp4",
-          "https://d128kbp85lo7cj.cloudfront.net/reels/Weekenders2.mp4",
+          "https://d128kbp85lo7cj.cloudfront.net/reels/Claptone.webm",
+          "https://d128kbp85lo7cj.cloudfront.net/reels/Elewana.webm",
+          "https://d128kbp85lo7cj.cloudfront.net/reels/Prepinson.webm",
+          "https://d128kbp85lo7cj.cloudfront.net/reels/Weekenders2.webm",
         ]}
         parallaxCoefficient={y2}
       />
       {width >= 420 && (
         <ParallaxScrollColumn
           videos={[
-            "https://d128kbp85lo7cj.cloudfront.net/reels/Vacier.mp4",
-            "https://d128kbp85lo7cj.cloudfront.net/reels/Atlantis.mp4",
-            "https://d128kbp85lo7cj.cloudfront.net/reels/Ylee.mp4",
-            "https://d128kbp85lo7cj.cloudfront.net/reels/CoinbasePenrosePartners.mp4",
+            "https://d128kbp85lo7cj.cloudfront.net/reels/Vacier.webm",
+            "https://d128kbp85lo7cj.cloudfront.net/reels/Atlantis.webm",
+            "https://d128kbp85lo7cj.cloudfront.net/reels/Ylee.webm",
+            "https://d128kbp85lo7cj.cloudfront.net/reels/CoinbasePenrosePartners.webm",
           ]}
           parallaxCoefficient={y3}
         />

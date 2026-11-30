@@ -10,6 +10,7 @@ import { ShortformGuarantee } from "../../components/shortformGuarantee/shortfro
 import { Testimonials } from "../../components/testimonials/testimonials";
 import { testimonials } from "../../resources/testimonials.json";
 import { Statistic } from "../../components/statistic/statistic";
+import { ParallaxScrollGallery } from "../../components/parallaxScrollGallery/parallaxScrollGallery";
 
 export const metadata: Metadata = {
   title: "Short-Form Content Systems & Packages",
@@ -25,55 +26,8 @@ function ShortForm() {
         <ShortFormHero />
       </section>
       <ShortFormPainPoints />
-      <section className="shortform-work-section">
-        <h2>Our Work</h2>
-        <div className="shortform-work-video-container">
-          <video
-            src={
-              "https://d128kbp85lo7cj.cloudfront.net/shortform/Weekenders.webm"
-            }
-            muted
-            autoPlay
-            loop
-            playsInline
-          ></video>
-          <video
-            src={
-              "https://d128kbp85lo7cj.cloudfront.net/shortform/AlexParentsAdvice.webm"
-            }
-            muted
-            autoPlay
-            loop
-            playsInline
-          ></video>
-          <video
-            src={
-              "https://d128kbp85lo7cj.cloudfront.net/shortform/Montgolfieeres.webm"
-            }
-            muted
-            autoPlay
-            loop
-            playsInline
-          ></video>
-          <video
-            src={
-              "https://d128kbp85lo7cj.cloudfront.net/shortform/DavidTso.webm"
-            }
-            muted
-            autoPlay
-            loop
-            playsInline
-          ></video>
-          <video
-            src={
-              "https://d128kbp85lo7cj.cloudfront.net/shortform/Weekenders.webm"
-            }
-            muted
-            autoPlay
-            loop
-            playsInline
-          ></video>
-        </div>
+      <section className="shortform-process-section">
+        <ShortFormProcess />
       </section>
       <section className="shortform-results-section">
         <div className="shortform-results-text">
@@ -113,9 +67,7 @@ function ShortForm() {
           />
         </div>
       </section>
-      <section className="shortform-process-section">
-        <ShortFormProcess />
-      </section>
+
       {/* <section className="shortform-packages-section" id="shortform-packages">
         <h3 className="shortform-packages-title">
           Packages optimized for success
@@ -235,15 +187,68 @@ function ShortForm() {
           />
         </div>
       </section> */}
-      <ShortformGuarantee />
-      <Testimonials testimonials={testimonials} />
-      {/* <section className="shortform-work-section">
-      unfortunately, not enough video content + degrades performance too much
-      to have 12 videos of 10 MB each loading
+      <section className="shortform-work-section">
+        <div className="shortform-work-section-title-container">
+          <h2>Our Work</h2>
+        </div>
         <div className="parallax-scroll-gallery-wrapper">
           <ParallaxScrollGallery></ParallaxScrollGallery>
         </div>
-      </section> */}
+      </section>
+      <div className="shortform-guarantee-wrapper">
+        <ShortformGuarantee />
+      </div>
+      <section className="shortform-who-we-help-section">
+        <h2>Who we've helped</h2>
+        <div className="shortform-who-we-help-video-container">
+          <video
+            src={
+              "https://d128kbp85lo7cj.cloudfront.net/shortform/Weekenders.webm"
+            }
+            muted
+            autoPlay
+            loop
+            playsInline
+          ></video>
+          <video
+            src={
+              "https://d128kbp85lo7cj.cloudfront.net/shortform/AlexParentsAdvice.webm"
+            }
+            muted
+            autoPlay
+            loop
+            playsInline
+          ></video>
+          <video
+            src={
+              "https://d128kbp85lo7cj.cloudfront.net/shortform/Montgolfieeres.webm"
+            }
+            muted
+            autoPlay
+            loop
+            playsInline
+          ></video>
+          <video
+            src={
+              "https://d128kbp85lo7cj.cloudfront.net/shortform/DavidTso.webm"
+            }
+            muted
+            autoPlay
+            loop
+            playsInline
+          ></video>
+          <video
+            src={
+              "https://d128kbp85lo7cj.cloudfront.net/shortform/Weekenders.webm"
+            }
+            muted
+            autoPlay
+            loop
+            playsInline
+          ></video>
+        </div>
+      </section>
+      <Testimonials testimonials={testimonials} />
       <section className="shortform-faq-section">
         <div className="shortform-faq-container">
           <p className="shortform-faq-heading">FAQ</p>
