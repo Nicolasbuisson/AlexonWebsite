@@ -1,4 +1,18 @@
+"use client";
 import "./shortformWhoWeHelp.css";
+import { useLayoutEffect, useRef } from "react";
+import { gsap } from "gsap";
+
+/* --- Item reveal --------------------------------------------------------- */
+
+/** How far past the fold an item has to be before it reveals, in px. */
+const REVEAL_INSET = 150;
+/** How far each item rises on the way in, in px. Positive is below its own place. */
+const ITEM_RISE = 100;
+/** Seconds. Not a scrub, so this one is played rather than scrolled. */
+const ITEM_FADE = 0.6;
+/** Seconds between one item starting and the next when they reveal together. */
+const ITEM_STAGGER = 0.15;
 
 const items = [
   {
@@ -59,12 +73,62 @@ const items = [
 ];
 
 export const ShortformWhoWeHelp = () => {
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  /**
+   * Same observer-driven reveal as the guarantee section, but each item is
+   * watched on its own rather than the grid as a whole. Below 1200px the items
+   * stack into one or two columns that run well past the fold, so a single
+   * trigger would play the lower ones before anyone scrolls to them. Items that
+   * cross the line in the same frame arrive in one callback and stagger
+   * together; the rest reveal as they're reached.
+   */
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    const items = Array.from(grid.children);
+
+    gsap.set(items, { opacity: 0, y: ITEM_RISE });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entering = entries
+          .filter((entry) => entry.isIntersecting)
+          .map((entry) => entry.target)
+          .sort((a, b) => items.indexOf(a) - items.indexOf(b));
+        if (!entering.length) return;
+
+        // Nothing hides them again, so there is nothing left to watch for.
+        entering.forEach((item) => observer.unobserve(item));
+        gsap.to(entering, {
+          opacity: 1,
+          y: 0,
+          duration: ITEM_FADE,
+          stagger: ITEM_STAGGER,
+          ease: "power2.out",
+        });
+      },
+      // The observed item is the one being moved, so its ITEM_RISE offset
+      // already pushes it that much further down; the inset is smaller than
+      // the guarantee section's to make up for it.
+      { rootMargin: `0px 0px -${REVEAL_INSET}px 0px` },
+    );
+
+    items.forEach((item) => observer.observe(item));
+
+    return () => {
+      observer.disconnect();
+      gsap.killTweensOf(items);
+    };
+  }, []);
+
   return (
     <section className="shortform-who-we-help-section">
       <h2>
         Tailored to <span>your needs</span>
       </h2>
-      <div className="shortform-who-we-help-grid">
+      <div className="shortform-who-we-help-grid" ref={gridRef}>
         {items.map((item) => (
           <article className="shortform-who-we-help-item" key={item.title}>
             <video src={item.video} muted autoPlay loop playsInline></video>
