@@ -8,8 +8,10 @@ const items = [
     description: (
       <>
         Content that puts your voice front and center, building{" "}
-        <span className="shortform-who-we-help-highlight hero-paragraph-italic">trust</span> and
-        turning viewers into a loyal following.
+        <span className="shortform-who-we-help-highlight hero-paragraph-italic">
+          trust
+        </span>{" "}
+        and turning viewers into a loyal following.
       </>
     ),
   },
@@ -20,8 +22,10 @@ const items = [
     description: (
       <>
         Trailers that build{" "}
-        <span className="shortform-who-we-help-highlight hero-paragraph-italic">hype</span> before
-        your event and keep the energy alive long after it ends.
+        <span className="shortform-who-we-help-highlight hero-paragraph-italic">
+          hype
+        </span>{" "}
+        before your event and keep the energy alive long after it ends.
       </>
     ),
   },
@@ -32,7 +36,10 @@ const items = [
       <>
         Scroll-stopping ads that show off what you offer and give your audience
         a reason to{" "}
-        <span className="shortform-who-we-help-highlight hero-paragraph-italic">buy</span>.
+        <span className="shortform-who-we-help-highlight hero-paragraph-italic">
+          buy
+        </span>
+        .
       </>
     ),
   },
@@ -42,8 +49,10 @@ const items = [
     description: (
       <>
         Speaker highlights and event coverage that{" "}
-        <span className="shortform-who-we-help-highlight hero-paragraph-italic">extend</span> the
-        reach of your conference far beyond the room.
+        <span className="shortform-who-we-help-highlight hero-paragraph-italic">
+          extend
+        </span>{" "}
+        the reach of your conference far beyond the room.
       </>
     ),
   },
@@ -55,10 +64,6 @@ export const ShortformWhoWeHelp = () => {
       <h2>
         Tailored to <span>your needs</span>
       </h2>
-      <p>
-        We create content that will resonate with your{" "}
-        <span className="shortform-who-we-help-highlight hero-paragraph-italic">target audience</span>
-      </p>
       <div className="shortform-who-we-help-grid">
         {items.map((item) => (
           <article className="shortform-who-we-help-item" key={item.title}>
@@ -70,6 +75,13 @@ export const ShortformWhoWeHelp = () => {
           </article>
         ))}
       </div>
+      <p className="shortform-who-we-help-section-description">
+        We create content that will resonate with your{" "}
+        <span className="shortform-who-we-help-highlight hero-paragraph-italic">
+          target audience
+        </span>{" "}
+        no matter what your business is
+      </p>
     </section>
   );
 };

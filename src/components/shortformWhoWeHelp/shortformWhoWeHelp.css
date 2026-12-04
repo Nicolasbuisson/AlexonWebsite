@@ -6,6 +6,11 @@
   padding-inline: var(--section-padding-inline);
 }
 
+.shortform-who-we-help-section h2 {
+  margin-bottom: 1rem;
+  text-wrap: balance;
+}
+
 .shortform-who-we-help-section h2 span {
   color: var(--clr-accent);
   font-weight: inherit;
@@ -16,7 +21,7 @@
 }
 
 .shortform-who-we-help-grid {
-  margin-block: 3rem;
+  margin-block-start: 3rem;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 4rem 2rem;
@@ -78,4 +83,55 @@
     flex: 0 0 clamp(160px, 40%, 240px);
     margin-bottom: 0;
   }
+}
+
+/* Staircase: each item drops one step lower than the previous one */
+@media (width >= 1200px) {
+  /* Narrower than the global 8rem at 1280px+ so the columns, and the videos,
+     can get wider */
+  .shortform-who-we-help-section {
+    padding-inline: 6rem;
+  }
+
+  .shortform-who-we-help-grid {
+    --step: 3rem;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .shortform-who-we-help-item {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .shortform-who-we-help-item video {
+    max-width: 280px;
+  }
+
+  .shortform-who-we-help-item:nth-child(2) {
+    margin-top: var(--step);
+  }
+
+  .shortform-who-we-help-item:nth-child(3) {
+    margin-top: calc(var(--step) * 2);
+  }
+
+  .shortform-who-we-help-item:nth-child(4) {
+    margin-top: calc(var(--step) * 3);
+  }
+}
+
+.shortform-who-we-help-section-description {
+  margin-top: 5rem;
+  margin-inline: auto;
+  text-align: center;
+  line-height: 1.15;
+  font-size: var(--fs-h4);
+  font-weight: 500;
+}
+
+.shortform-who-we-help-section-description .shortform-who-we-help-highlight {
+  display: block;
+  font-size: calc(1.25 * var(--fs-h4));
 }
