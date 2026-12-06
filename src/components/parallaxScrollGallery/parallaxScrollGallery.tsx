@@ -2,61 +2,41 @@
 import "./parallaxScrollGallery.css";
 import { ParallaxScrollColumn } from "./parallaxScrollColumn";
 import { useRef } from "react";
-import { useScroll, useTransform } from "framer-motion";
+import { useScroll } from "framer-motion";
 import { useWindowSize } from "../../hooks/useWindowSize";
+import { useElementHeight } from "../../hooks/useElementHeight";
 
 export const ParallaxScrollGallery = () => {
-  const containerRef = useRef(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start end", "end start"],
   });
   const { height, width } = useWindowSize();
+  const galleryHeight = useElementHeight(containerRef);
 
-  const coef1 =
-    width < 1240
-      ? width < 1000
-        ? width < 800
-          ? width < 600
-            ? 3.3
-            : 3.6
-          : 4.0
-        : 4.4
-      : 5.1;
-  const coef2 =
-    width < 1240
-      ? width < 1000
-        ? width < 800
-          ? width < 600
-            ? 3.15
-            : 3.3
-          : 3.7
-        : 4.1
-      : 4.8;
-  const coef3 =
-    width < 1240
-      ? width < 1000
-        ? width < 800
-          ? width < 600
-            ? 3.4
-            : 3.8
-          : 4.1
-        : 4.6
-      : 5.25;
-  const y1 = useTransform(scrollYProgress, [0, 1], [0, height * coef1]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [0, height * coef2]);
-  const y3 = useTransform(scrollYProgress, [0, 1], [0, height * coef3]);
+  // Each column's travel is computed from the measured sizes, so the gallery
+  // height in the CSS only sets how long the user scrolls through it. Slightly
+  // different speeds give the parallax; stagger sets which part of each column
+  // is shown when it is taller than what the scroll can reveal.
+  const columnProps = {
+    scrollYProgress,
+    galleryHeight,
+    viewportHeight: height,
+  };
 
   return (
     <div ref={containerRef} className="parallax-scroll-gallery">
       <ParallaxScrollColumn
         videos={[
-          "https://d128kbp85lo7cj.cloudfront.net/reels/Belcore.webm",
           "https://d128kbp85lo7cj.cloudfront.net/reels/Corona.webm",
+          "https://d128kbp85lo7cj.cloudfront.net/reels/Belcore.webm",
           "https://d128kbp85lo7cj.cloudfront.net/reels/L'Equilibre.webm",
           "https://d128kbp85lo7cj.cloudfront.net/reels/Weekenders1.webm",
         ]}
-        parallaxCoefficient={y1}
+        speed={0.5}
+        stagger={0.2}
+        {...columnProps}
       />
       <ParallaxScrollColumn
         videos={[
@@ -65,9 +45,11 @@ export const ParallaxScrollGallery = () => {
           "https://d128kbp85lo7cj.cloudfront.net/reels/Prepinson.webm",
           "https://d128kbp85lo7cj.cloudfront.net/reels/Weekenders2.webm",
         ]}
-        parallaxCoefficient={y2}
+        speed={0.4}
+        stagger={0.1}
+        {...columnProps}
       />
-      {width >= 420 && (
+      {width >= 480 && (
         <ParallaxScrollColumn
           videos={[
             "https://d128kbp85lo7cj.cloudfront.net/reels/Vacier.webm",
@@ -75,7 +57,9 @@ export const ParallaxScrollGallery = () => {
             "https://d128kbp85lo7cj.cloudfront.net/reels/Ylee.webm",
             "https://d128kbp85lo7cj.cloudfront.net/reels/CoinbasePenrosePartners.webm",
           ]}
-          parallaxCoefficient={y3}
+          speed={0.5}
+          stagger={0.5}
+          {...columnProps}
         />
       )}
     </div>
