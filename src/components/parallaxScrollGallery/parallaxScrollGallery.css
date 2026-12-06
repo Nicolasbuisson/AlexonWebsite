@@ -10,10 +10,10 @@
   gap: var(--parallax-scroll-gap);
   position: relative;
   overflow: hidden;
-  /* only sets how long the user scrolls through the gallery; the columns'
-     travel adapts to it, as long as it stays taller than the screen */
-  height: 350svh;
-  height: 350vh;
+  /* fallback until the columns are measured; the gallery then sizes itself
+     from the column height (see SCROLL_PER_OVERFLOW in the component) */
+  height: 300svh;
+  height: 300vh;
 }
 
 @media (width < 800px) {
