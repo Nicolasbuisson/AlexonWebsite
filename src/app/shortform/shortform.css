@@ -72,8 +72,13 @@
   }
 }
 
+/* dark top band so the light background can't bleed through as a grey seam
+   at the section boundary on high-DPR screens; the title container covers it */
 .shortform-work-section {
-  background-color: var(--clr-light);
+  background: linear-gradient(
+    var(--clr-black-gradient-end) 1rem,
+    var(--clr-light) 1rem
+  );
   color: var(--clr-dark);
   text-align: center;
 }
