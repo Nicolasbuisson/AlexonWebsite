@@ -70,8 +70,8 @@ export const ParallaxScrollGallery = () => {
         videos={[
           "https://d128kbp85lo7cj.cloudfront.net/reels/Corona.webm",
           "https://d128kbp85lo7cj.cloudfront.net/reels/Belcore.webm",
-          "https://d128kbp85lo7cj.cloudfront.net/reels/L'Equilibre.webm",
-          "https://d128kbp85lo7cj.cloudfront.net/reels/Weekenders1.webm",
+          "https://d128kbp85lo7cj.cloudfront.net/reels/Lequilibre.webm",
+          "https://d128kbp85lo7cj.cloudfront.net/reels/Weekenders.webm",
         ]}
         speed={0.62}
         stagger={0.25}
@@ -80,9 +80,9 @@ export const ParallaxScrollGallery = () => {
       <ParallaxScrollColumn
         videos={[
           "https://d128kbp85lo7cj.cloudfront.net/reels/Claptone.webm",
-          "https://d128kbp85lo7cj.cloudfront.net/reels/Elewana.webm",
+          "https://d128kbp85lo7cj.cloudfront.net/reels/Aquaventure1.webm",
           "https://d128kbp85lo7cj.cloudfront.net/reels/Prepinson.webm",
-          "https://d128kbp85lo7cj.cloudfront.net/reels/Weekenders2.webm",
+          "https://d128kbp85lo7cj.cloudfront.net/reels/Beach.webm",
         ]}
         speed={0.4}
         stagger={0.3}
@@ -93,8 +93,8 @@ export const ParallaxScrollGallery = () => {
           videos={[
             "https://d128kbp85lo7cj.cloudfront.net/reels/Vacier.webm",
             "https://d128kbp85lo7cj.cloudfront.net/reels/Atlantis.webm",
-            "https://d128kbp85lo7cj.cloudfront.net/reels/Ylee.webm",
-            "https://d128kbp85lo7cj.cloudfront.net/reels/CoinbasePenrosePartners.webm",
+            "https://d128kbp85lo7cj.cloudfront.net/reels/Kylex1Win.webm",
+            "https://d128kbp85lo7cj.cloudfront.net/reels/Elewana.webm",
           ]}
           speed={0.5}
           stagger={0.5}

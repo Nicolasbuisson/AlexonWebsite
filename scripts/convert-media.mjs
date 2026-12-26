@@ -345,7 +345,8 @@ async function resolveDistributionId() {
  */
 function invalidationPaths(keys) {
   if (keys.length > 50) return [`/${PREFIX}*`];
-  return keys.map((key) => `/${key}`);
+  // CloudFront rejects unencoded characters such as spaces in paths.
+  return keys.map((key) => `/${key.split("/").map(encodeURIComponent).join("/")}`);
 }
 
 async function invalidate(keys) {

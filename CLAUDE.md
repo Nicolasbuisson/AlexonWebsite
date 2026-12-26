@@ -7,10 +7,11 @@ Media lives in the `alexonmedia` S3 bucket and is served through CloudFront
 `.jpeg`, `.png`) are converted with [scripts/convert-media.mjs](scripts/convert-media.mjs),
 which writes `.webm` / `.webp` next to the originals.
 
-Always run with `--mode web --video-crf 40`:
+Always run with `--mode web`. The CRF depends on the folder:
 
 ```
-npm run convert-media -- <folder> --mode web --video-crf 40 --skip-larger
+npm run convert-media -- <folder> --mode web --video-crf 40 --skip-larger   # productions/
+npm run convert-media -- reels --mode web --video-crf 32 --skip-larger      # reels/ and # shortform/
 ```
 
 - The script defaults to `--mode lossless`. Do not use it: re-encoding an
@@ -21,8 +22,13 @@ npm run convert-media -- <folder> --mode web --video-crf 40 --skip-larger
   Without it the WebP comes out about 6x bigger (810 KB vs 124 KB for
   `DJI-mobile.png`). Don't convert to JPG first, because the second lossy pass
   costs quality for almost no size gain.
-- CRF 40 suits the short, muted grid-preview loops. Audio is dropped by default,
-  so pass `--keep-audio` if a video needs sound.
+- CRF 40 suits the short, muted grid-preview loops in `productions/`. It is too
+  aggressive for `reels/` (the parallax gallery): there CRF 40 scored VMAF 85–92
+  against the source, visibly soft on fast, detailed clips. CRF 32 scores 92–95
+  for about 1.8x the size, still about 3x smaller than the MP4s.
+- Audio is dropped by default, so pass `--keep-audio` if a video needs sound.
+- Avoid spaces in filenames. Rename the source in S3 before converting, so the
+  CloudFront URL needs no `%20`.
 - `--skip-larger` stops an output that's bigger than its source from being uploaded.
 
 Workflow:
@@ -31,8 +37,10 @@ Workflow:
 2. Run the conversion. Leave the originals in place until the user confirms.
    Then remove them with `npm run convert-media -- <folder> --delete-originals`,
    which deletes sources that already have a converted file and re-encodes nothing.
-3. A new extension means a new cache key, so `--invalidate` is only needed when
-   overwriting files that already exist (`--force`).
+3. Pass `--invalidate` whenever an output reuses a URL CloudFront has served
+   before: overwriting with `--force`, or a source deleted and re-uploaded
+   under the same name. A new filename means a new cache key, so no
+   invalidation is needed.
 
 Folder conventions:
 
