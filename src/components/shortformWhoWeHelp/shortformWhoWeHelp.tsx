@@ -18,7 +18,7 @@ const items = [
   {
     title: "Personal brands",
     video:
-      "https://d128kbp85lo7cj.cloudfront.net/shortform/AlexParentsAdvice.webm",
+      "https://d128kbp85lo7cj.cloudfront.net/shortform/AlexParentAdvice-PersonalBrand.webm",
     description: (
       <>
         Content that puts your voice front and center, building{" "}
@@ -32,7 +32,7 @@ const items = [
   {
     title: "Festivals",
     video:
-      "https://d128kbp85lo7cj.cloudfront.net/shortform/Montgolfieeres.webm",
+      "https://d128kbp85lo7cj.cloudfront.net/shortform/InternationalMontgolfieres-Festival.webm",
     description: (
       <>
         Trailers that build{" "}
@@ -45,7 +45,8 @@ const items = [
   },
   {
     title: "Products & services",
-    video: "https://d128kbp85lo7cj.cloudfront.net/shortform/Weekenders.webm",
+    video:
+      "https://d128kbp85lo7cj.cloudfront.net/shortform/ASICS-Product.webm",
     description: (
       <>
         Scroll-stopping ads that show off what you offer and give your audience
@@ -59,7 +60,8 @@ const items = [
   },
   {
     title: "Conferences",
-    video: "https://d128kbp85lo7cj.cloudfront.net/shortform/DavidTso.webm",
+    video:
+      "https://d128kbp85lo7cj.cloudfront.net/shortform/LimeLifePalooza-Conference.webm",
     description: (
       <>
         Speaker highlights and event coverage that{" "}

@@ -167,7 +167,7 @@ function Home() {
         <div className="home-shortform-video-container">
           <video
             src={
-              "https://d128kbp85lo7cj.cloudfront.net/shortform/Weekenders.webm"
+              "https://d128kbp85lo7cj.cloudfront.net/shortform/ASICS-Product.webm"
             }
             muted
             autoPlay
@@ -176,7 +176,7 @@ function Home() {
           ></video>
           <video
             src={
-              "https://d128kbp85lo7cj.cloudfront.net/shortform/AlexParentsAdvice.webm"
+              "https://d128kbp85lo7cj.cloudfront.net/shortform/AlexParentAdvice-PersonalBrand.webm"
             }
             muted
             autoPlay
@@ -185,7 +185,7 @@ function Home() {
           ></video>
           <video
             src={
-              "https://d128kbp85lo7cj.cloudfront.net/shortform/Montgolfieeres.webm"
+              "https://d128kbp85lo7cj.cloudfront.net/shortform/InternationalMontgolfieres-Festival.webm"
             }
             muted
             autoPlay
@@ -194,7 +194,7 @@ function Home() {
           ></video>
           <video
             src={
-              "https://d128kbp85lo7cj.cloudfront.net/shortform/DavidTso.webm"
+              "https://d128kbp85lo7cj.cloudfront.net/shortform/LimeLifePalooza-Conference.webm"
             }
             muted
             autoPlay
@@ -274,7 +274,7 @@ function Home() {
         </div>
         <ArrowPathLink
           url="/shortform"
-          text="See our Packages"
+          text="See our Systems"
           className="home-shortform-link"
           svgClassName="home-shortform-arrow"
         />
