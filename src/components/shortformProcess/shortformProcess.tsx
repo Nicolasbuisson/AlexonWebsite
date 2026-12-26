@@ -97,7 +97,7 @@ const STEPS: Step[] = [
 
   {
     id: "film",
-    label: "Produce",
+    label: "Edit",
     description:
       "Every take is cut, captioned and scored into a piece that holds attention from the first frame. You review each edit before it ships.",
     tailAngle: 355,
@@ -346,12 +346,18 @@ const CARD_SLIDE = 0.6;
 
 /**
  * Wide screens: a stack that only ever grows. Every card shares one grid cell,
- * waits off the bottom of the screen, and rises into place as its own arrow is
- * drawn -- landing CARD_STACK_OFFSET lower than the card before it, so each one
- * covers the body of the last while leaving its title on show. Nothing is ever
- * moved again once it lands, and nothing leaves, so by the end the reader has
- * the whole process in front of them as a deck of titles under the step they
- * are on.
+ * waits off the bottom of the screen, and rises onto the front of the deck as
+ * its own arrow is drawn -- covering the body of the card before it while
+ * leaving its title on show. Nothing leaves, so by the end the reader has the
+ * whole process in front of them as a deck of titles under the step they are
+ * on.
+ *
+ * Each landing pushes every card already there one level further back: up by
+ * CARD_RECEDE_Y and down in scale by CARD_RECEDE_SCALE, so the deck tapers off
+ * into the background with the oldest card smallest and highest. The whole
+ * deck moves together, so the strip of title showing between one card and the
+ * next stays CARD_STACK_OFFSET throughout. Scale is pinned to the top edge so
+ * that strip is measured from where the card's title actually is.
  *
  * Paint order is the DOM order the cards are rendered in: a transformed element
  * paints as a positioned one, so the later card in the markup is the one on
@@ -369,6 +375,13 @@ const CARD_STACK_OFFSET = 48;
  * the stack stays centred if the offset or the number of steps changes.
  */
 const CARD_STACK_DEPTH = (STEPS.length - 1) * CARD_STACK_OFFSET;
+/** How far a card rises, in px, each level it is pushed back. */
+const CARD_RECEDE_Y = 12;
+/**
+ * How much a card shrinks each level it is pushed back. With five steps the
+ * card at the very back ends at 0.84.
+ */
+const CARD_RECEDE_SCALE = 0.04;
 /**
  * Timeline units a card takes to rise. Tied to the arrow it belongs to, so the
  * card lands on the beat its arrow finishes filling.
@@ -385,25 +398,42 @@ const CARD_RISE = ARROW_DRAW;
 const cardEntryTravel = () => window.innerHeight * 0.5;
 
 /**
+ * Where card `index` sits once step `active` has landed. A card whose step has
+ * not come yet is waiting off the bottom of the screen; the rest are `depth`
+ * levels behind the front of the deck.
+ *
  * Every property either layout touches is stated in both, so switching between
  * them leaves nothing behind from the other one -- the stack never moves
- * sideways or scales, but it has to say so.
+ * sideways, but it has to say so.
  */
-const stackCardState = (index: number, shown: boolean): gsap.TweenVars => ({
-  xPercent: 0,
-  x: 0,
-  yPercent: 0,
-  /**
-   * The grid has one row to centre, one card tall, but the stack grows
-   * downward out of it: centring that row hangs the finished deck half the
-   * depth too low, and starting it at the top leaves it the same distance too
-   * high. Lifting every card by half the depth centres the stack as a whole,
-   * which is the midpoint between the two.
-   */
-  y: shown ? index * CARD_STACK_OFFSET - CARD_STACK_DEPTH / 2 : cardEntryTravel,
-  scale: 1,
-  opacity: shown ? 1 : 0,
-});
+const stackCardState = (index: number, active: number): gsap.TweenVars => {
+  const shown = index <= active;
+  const depth = active - index;
+  return {
+    xPercent: 0,
+    x: 0,
+    yPercent: 0,
+    /**
+     * The grid has one row to centre, one card tall, but the stack grows
+     * downward out of it: centring that row hangs the finished deck half the
+     * depth too low, and starting it at the top leaves it the same distance
+     * too high. Lifting every card by half the depth centres the stack as a
+     * whole, which is the midpoint between the two.
+     *
+     * That is the finished deck. Before then the whole deck sits one
+     * CARD_RECEDE_Y lower for every card still to come, and the rise it makes
+     * as each one lands is the recede.
+     */
+    y: shown
+      ? index * CARD_STACK_OFFSET -
+        CARD_STACK_DEPTH / 2 +
+        (STEPS.length - 1 - active) * CARD_RECEDE_Y
+      : cardEntryTravel,
+    scale: shown ? 1 - depth * CARD_RECEDE_SCALE : 1,
+    transformOrigin: "50% 0%",
+    opacity: shown ? 1 : 0,
+  };
+};
 
 /**
  * Narrow screens keep the carousel, because there is no room for a column of
@@ -456,6 +486,7 @@ const SLIDING_CARDS: CardLayout = {
     yPercent: 0,
     y: 0,
     scale: 1,
+    transformOrigin: "50% 50%",
     opacity: slot === 0 ? 1 : 0,
   }),
 };
@@ -606,9 +637,10 @@ export const ShortFormProcess = () => {
         });
 
         if (isWide) {
-          // The whole stack waits off the bottom of the screen.
+          // The whole stack waits off the bottom of the screen: the layout for
+          // a notional step -1, before any card has landed.
           cards.forEach((card, i) => {
-            gsap.set(card, stackCardState(i, false));
+            gsap.set(card, stackCardState(i, -1));
           });
         } else {
           // The carousel opens one slot short of the first step, so the first
@@ -651,8 +683,8 @@ export const ShortFormProcess = () => {
 
         /**
          * Brings step `active`'s card in, which means something different in
-         * each layout: on wide screens that one card rises onto the stack and
-         * every card already there is left exactly where it landed, while on
+         * each layout: on wide screens that one card rises onto the front of
+         * the stack while every card already there recedes a level, while on
          * narrow ones the whole carousel shifts a slot so the card before it
          * leaves.
          *
@@ -665,16 +697,23 @@ export const ShortFormProcess = () => {
          */
         const showStep = (active: number, at: number) => {
           if (isWide) {
-            cycleTimeline.fromTo(
-              cards[active],
-              stackCardState(active, false),
-              {
-                ...stackCardState(active, true),
-                duration: CARD_RISE,
-                immediateRender: false,
-              },
-              at,
-            );
+            cards.forEach((card, i) => {
+              // Still waiting off-screen for a later step.
+              if (i > active) return;
+
+              // For the card arriving, the step before is its hidden state, so
+              // this one move covers both the rise and the recede.
+              cycleTimeline.fromTo(
+                card,
+                stackCardState(i, active - 1),
+                {
+                  ...stackCardState(i, active),
+                  duration: CARD_RISE,
+                  immediateRender: false,
+                },
+                at,
+              );
+            });
             return;
           }
 
