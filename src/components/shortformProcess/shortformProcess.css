@@ -1,6 +1,3 @@
-.shortform-process-container {
-}
-
 .shortform-process-container h2 {
   line-height: 1;
   text-wrap: balance;
@@ -22,6 +19,22 @@
   width: 600px;
   max-width: 100%;
   height: auto;
+  /* viewBox units per screen px: the 600-unit viewBox over the width the SVG
+     is drawn at. Stroke widths are multiplied by it so they hold the same
+     on-screen weight at every layout instead of shrinking with the diagram. */
+  --stroke-k: 1;
+}
+
+/* On-screen weights, in px. Set on the groups rather than the paths so the
+   <use> re-stamp of the cycle closer inherits it like the arrows it copies. */
+.cycle-diagram__arrows {
+  stroke-width: calc(1.25 * var(--stroke-k));
+}
+
+/* --icon-scale comes from ICON_SCALE in the component. The icon transform
+   scales the stroke along with the path, so it is divided back out here. */
+.cycle-diagram__icons {
+  stroke-width: calc(1.5 * var(--stroke-k) / var(--icon-scale));
 }
 
 /* One cell, every card in it: both layouts offset the cards from that cell by
@@ -80,6 +93,7 @@
     width: 400px;
     max-width: 100%;
     height: auto;
+    --stroke-k: 1.5; /* 600 / 400 */
   }
 }
 

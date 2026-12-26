@@ -1,6 +1,6 @@
 "use client";
 import "./shortformProcess.css";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -66,9 +66,9 @@ type Step = {
 
 /**
  * Every icon is 24x24, so they all share one recipe: centre the box on the
- * origin, scale it to a 62.4px footprint inside the 92px head, then move it
- * into place. Scaling multiplies the stroke too, so the group's nominal 1.5
- * lands at 3.9 root units on screen.
+ * origin, scale it to a 55.2px footprint inside the 92px head, then move it
+ * into place. Scaling multiplies the stroke too, so the stylesheet divides it
+ * back out -- the value is handed over as --icon-scale on the <svg>.
  */
 const ICON_SCALE = 2.3;
 const iconTransform = (x: number, y: number) =>
@@ -266,9 +266,7 @@ const stackCardState = (index: number, shown: boolean): gsap.TweenVars => ({
    * high. Lifting every card by half the depth centres the stack as a whole,
    * which is the midpoint between the two.
    */
-  y: shown
-    ? index * CARD_STACK_OFFSET - CARD_STACK_DEPTH / 2
-    : cardEntryTravel,
+  y: shown ? index * CARD_STACK_OFFSET - CARD_STACK_DEPTH / 2 : cardEntryTravel,
   scale: 1,
   opacity: shown ? 1 : 0,
 });
@@ -631,6 +629,7 @@ export const ShortFormProcess = () => {
           height={600}
           viewBox="0 0 600 600"
           xmlns="http://www.w3.org/2000/svg"
+          style={{ "--icon-scale": ICON_SCALE } as CSSProperties}
           role="img"
           aria-label={`process of creation: ${STEPS.map((s) => s.label).join(", ")}`}
         >
@@ -663,9 +662,10 @@ export const ShortFormProcess = () => {
             ))}
           </defs>
 
-          {/* White body, 2px black outline. Where a head laps a tail, the head's
-            outline stays visible on top so the two arrows never merge. */}
-          <g fill="#fff" stroke="#000" strokeWidth={2}>
+          {/* White body, black outline (width in the stylesheet). Where a head
+            laps a tail, the head's outline stays visible on top so the two
+            arrows never merge. */}
+          <g className="cycle-diagram__arrows" fill="#fff" stroke="#000">
             {PAINT_ORDER.map(({ step, index }) => (
               <path
                 key={`arrow-${step.id}`}
@@ -687,12 +687,12 @@ export const ShortFormProcess = () => {
             />
           </g>
 
-          {/* Lucide's own rendering defaults, at the width that survives
-            ICON_SCALE -- see the transform recipe above. */}
+          {/* Lucide's own rendering defaults. The width is in the stylesheet,
+            which compensates for ICON_SCALE -- see the transform recipe above. */}
           <g
+            className="cycle-diagram__icons"
             fill="none"
             stroke="#000"
-            strokeWidth={1.5}
             strokeLinecap="round"
             strokeLinejoin="round"
           >
