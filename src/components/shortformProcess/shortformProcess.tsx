@@ -8,35 +8,40 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  * Five arrows chasing each other around a 600x600 ring, clockwise:
  * target -> clipboard -> camera -> film -> rocket -> back to target.
  *
- * BAND. Symmetric about a constant midline at r=204: the half-width tapers from
- * 34px at the tail (68px wide) to 46px at the head base (92px wide), and BOTH
- * edges taper by the same amount. That symmetry is what keeps a tail centred
- * inside the head lapping over it. Tapering only the inner edge -- with the
- * outer pinned to a circle -- drifts the centreline 9px outward at the tail,
- * which made the tail stick out 46px on the outer side but only 28px on the
- * inner one. The cost of fixing it is that the outer edge is a spiral rather
- * than a circular arc, so the silhouette breathes between r=238 and r=250.
+ * The arrows are built from the constants under "Arrow geometry" rather than
+ * stored as paths, and every size there is a design value times ARROW_SCALE --
+ * so making the arrows thinner or fatter is that one number. Figures below are
+ * at the current scale of 0.75.
  *
- * HEAD. A symmetric straight-edged triangle, 92px long with a 73deg tip, big
+ * BAND. Symmetric about a constant midline at r=204: the half-width tapers from
+ * 25.5px at the tail (51px wide) to 34.5px at the head base (69px wide), and
+ * BOTH edges taper by the same amount. That symmetry is what keeps a tail
+ * centred inside the head lapping over it. Tapering only the inner edge --
+ * with the outer pinned to a circle -- drifts the centreline outward at the
+ * tail, so the tail sticks out further on the outer side than the inner one.
+ * The cost of fixing it is that the outer edge is a spiral rather than a
+ * circular arc, so the silhouette breathes between r=229.5 and r=238.5.
+ *
+ * HEAD. A symmetric straight-edged triangle, 69px long with a 73deg tip, big
  * enough for the icon to sit inside it. Base midpoint and tip both sit on the
  * midline and the barbs go PERPENDICULAR to that base->tip axis, which makes
- * the two slanted edges exactly equal (114.23px each). Barbs on a radial line
+ * the two slanted edges exactly equal (85.7px each). Barbs on a radial line
  * instead leave the tip visibly off-centre, because the perpendicular bisector
  * of a radial segment is the tangent and the midline curves away from it.
  *
  * OVERLAP. Those straight head edges cut a chord inside the outer radius, so
- * each arrow sweeps 95deg -- 23deg more than the 72deg it owns -- to keep the
- * next arrow's blunt tail end buried under the head. 15.5deg is the minimum
- * that still works, so there is room to spare.
+ * each arrow sweeps 89.25deg -- 17.25deg more than the 72deg it owns -- to
+ * keep the next arrow's blunt tail end buried under the head. 10.75deg is the
+ * minimum that still works, so there is room to spare. The overlap scales
+ * with the head, so that margin holds at any ARROW_SCALE from 0.5 up.
  *
  * Every arrow and every icon is its own <path> so they can be animated
  * independently -- see the scroll timeline below.
  */
 
 /**
- * A step of the process. Every step owns one arrow on the ring, so the list of
- * steps and the list of arrows are the same list -- which is what puts the
- * geometry here rather than off to one side.
+ * A step of the process. Every step owns one arrow on the ring, built from its
+ * tailAngle -- see ARROWS, which is indexed the same as STEPS.
  */
 type Step = {
   id: string;
@@ -50,8 +55,6 @@ type Step = {
    * here to tailAngle + ARROW_SWEEP, where its tip sits on the midline.
    */
   tailAngle: number;
-  /** Filled arrow body. */
-  arrow: string;
   /**
    * Stroked line-art icon from Lucide, authored in a 24x24 box. Lucide ships
    * each icon as several elements -- <circle>, <rect>, <line>, multiple
@@ -60,19 +63,7 @@ type Step = {
    * Subpaths are ordered so the icon draws itself outside-in.
    */
   icon: string;
-  /** Places the icon box inside that arrow's head: re-origin, scale, position. */
-  iconTransform: string;
 };
-
-/**
- * Every icon is 24x24, so they all share one recipe: centre the box on the
- * origin, scale it to a 55.2px footprint inside the 92px head, then move it
- * into place. Scaling multiplies the stroke too, so the stylesheet divides it
- * back out -- the value is handed over as --icon-scale on the <svg>.
- */
-const ICON_SCALE = 2.3;
-const iconTransform = (x: number, y: number) =>
-  `translate(${x} ${y}) scale(${ICON_SCALE}) translate(-12 -12)`;
 
 /** Flow order. Also the order the animation timeline steps through. */
 const STEPS: Step[] = [
@@ -82,11 +73,8 @@ const STEPS: Step[] = [
     description:
       "We define who you are talking to and what the content has to achieve. Every decision after this is measured against those goals.",
     tailAngle: 139,
-    arrow:
-      "M120.38 456.14C103.37 438.16 89.09 417.38 78.29 394.75C67.49 372.12 60.19 347.64 56.82 322.47C53.46 297.3 54.03 271.44 58.62 246.13C63.21 220.82 71.81 196.08 84.1 173.12L68.56 159.62L180.09 134.96L171.2 248.84L155.27 234.99C148.24 248.33 143.07 262.79 140.03 277.83C136.99 292.87 136.09 308.47 137.43 324.02C138.78 339.57 142.37 355.07 148.13 369.86C153.9 384.65 161.84 398.75 171.7 411.53Z",
     // lucide/target -- three concentric circles, as arc pairs.
     icon: "M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M6 12a6 6 0 1 0 12 0 6 6 0 1 0-12 0M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
-    iconTransform: iconTransform(135.62, 186.11),
   },
   {
     id: "clipboard",
@@ -94,11 +82,8 @@ const STEPS: Step[] = [
     description:
       "The strategy turns into a concrete calendar of hooks, formats and posting cadence. You sign off on it before anything is shot.",
     tailAngle: 211,
-    arrow:
-      "M95.99 177.42C107.84 155.69 123.19 135.68 141.38 118.42C159.56 101.16 180.58 86.65 203.48 75.67C226.38 64.69 251.16 57.24 276.64 53.79C302.13 50.33 328.32 50.86 353.95 55.46L361.99 36.5L419.91 134.96L308.85 161.69L317.1 142.26C302.25 139.7 286.89 139.25 271.65 141.01C256.41 142.77 241.29 146.73 226.92 152.81C212.54 158.9 198.92 167.1 186.63 177.15C174.34 187.21 163.39 199.11 154.28 212.44Z",
     // lucide/clipboard-check -- board, then the clip <rect>, then the tick.
     icon: "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM9 14l2 2 4-4",
-    iconTransform: iconTransform(357.52, 108.48),
   },
   {
     id: "camera",
@@ -106,11 +91,8 @@ const STEPS: Step[] = [
     description:
       "We capture weeks of content in a single focused shoot. Batching keeps production light and your calendar clear.",
     tailAngle: 283,
-    arrow:
-      "M353.54 68.1C377.87 72.65 401.64 81.07 423.67 93.03C445.71 104.99 466.01 120.5 483.53 138.89C501.04 157.27 515.78 178.53 526.94 201.7C538.11 224.87 545.7 249.94 549.25 275.74L569.76 277.54L494.02 363.04L434.27 265.68L455.3 267.52C453.15 252.6 448.83 237.86 442.45 223.91C436.07 209.96 427.63 196.8 417.4 185.01C407.17 173.22 395.16 162.8 381.8 154.22C368.44 145.64 353.73 138.9 338.24 134.36Z",
     // lucide/video -- body <rect> first, then the lens wedge.
     icon: "M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM16 13l5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5",
-    iconTransform: iconTransform(499.92, 295.52),
   },
 
   {
@@ -119,11 +101,8 @@ const STEPS: Step[] = [
     description:
       "Every take is cut, captioned and scored into a piece that holds attention from the first frame. You review each edit before it ships.",
     tailAngle: 355,
-    arrow:
-      "M537.09 279.26C540.28 303.8 539.62 329.01 535.06 353.66C530.49 378.32 522.01 402.41 509.94 424.76C497.87 447.1 482.2 467.68 463.62 485.46C445.03 503.24 423.53 518.2 400.09 529.55L404.72 549.61L300 504L374.13 417.1L378.88 437.67C392.4 431.01 405.09 422.34 416.38 411.96C427.68 401.58 437.58 389.49 445.64 376.12C453.69 362.75 459.9 348.1 463.93 332.75C467.96 317.39 469.82 301.32 469.35 285.18Z",
     // lucide/film -- frame <rect>, then the two rails, then the sprockets.
     icon: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v18M17 3v18M3 12h18M3 7.5h4M3 16.5h4M17 7.5h4M17 16.5h4",
-    iconTransform: iconTransform(366.04, 488.75),
   },
   {
     id: "rocket",
@@ -131,11 +110,8 @@ const STEPS: Step[] = [
     description:
       "We distribute the content at the times your audience is watching. By analyzing what works best, we improve our system with each round.",
     tailAngle: 67,
-    arrow:
-      "M392.99 519.08C370.63 529.7 346.46 536.86 321.6 540.14C296.74 543.41 271.21 542.8 246.23 538.22C221.25 533.64 196.83 525.1 174.18 512.92C151.53 500.74 130.65 484.91 112.61 466.13L94.97 476.73L105.98 363.04L211.54 406.69L193.45 417.56C203.96 428.36 216.12 437.75 229.48 445.29C242.84 452.82 257.41 458.5 272.61 462.03C287.82 465.56 303.66 466.93 319.51 466.02C335.36 465.11 351.22 461.91 366.42 456.49Z",
     // lucide/rocket -- body first, then the two fins, then the exhaust.
     icon: "M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2zM9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09",
-    iconTransform: iconTransform(140.89, 421.14),
   },
 ];
 
@@ -153,32 +129,190 @@ const PAINT_ORDER = STEPS.map((step, index) => ({
 })).reverse();
 
 const CYCLE_CLOSER_ID = "rocket";
-const CYCLE_CLOSER_CLIP =
-  "M300 300 L120.87 540.65 A300 300 0 0 1 11.62 382.69 Z";
 
-/* --- Reveal geometry ---------------------------------------------------- */
+/* --- Arrow geometry ----------------------------------------------------- */
 
 const CENTER = 300;
 const MIDLINE_RADIUS = 204;
-/** Degrees from an arrow's tail edge to its tip. See OVERLAP above. */
-const ARROW_SWEEP = 95;
+
+/**
+ * The one size knob. Every length below is the arrow's original design value
+ * times this, so the band, the head, the overlap and the icon all shrink or
+ * grow together and the icon keeps fitting its head the same way.
+ */
+const ARROW_SCALE = 0.75;
+
+/** Band half-width at the blunt tail, and where it meets the head's base. */
+const TAIL_HALF_WIDTH = 34 * ARROW_SCALE;
+const HEAD_BASE_HALF_WIDTH = 46 * ARROW_SCALE;
+/** Base midpoint to tip, and base midpoint to each barb: a 73deg tip. */
+const HEAD_LENGTH = 92 * ARROW_SCALE;
+const HEAD_HALF_WIDTH = 68 * ARROW_SCALE;
+/**
+ * Degrees from an arrow's tail edge to its tip: the slot it owns plus enough
+ * overlap to bury the next tail under the head. See OVERLAP above.
+ */
+const ARROW_SWEEP = 360 / STEPS.length + 23 * ARROW_SCALE;
+/**
+ * Every icon is 24x24, so they all share one recipe: centre the box on the
+ * origin, scale it, then move it onto the head's axis ICON_INSET in from the
+ * base. Scaling multiplies the stroke too, so the stylesheet divides it back
+ * out -- the value is handed over as --icon-scale on the <svg>.
+ */
+const ICON_SCALE = 2.3 * ARROW_SCALE;
+const ICON_INSET = 24 * ARROW_SCALE;
+/** Longest stretch of a band edge drawn as one cubic, in degrees. */
+const EDGE_SEGMENT = 15;
+
+type Point = [number, number];
+
+const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+const toDegrees = (radians: number) => (radians * 180) / Math.PI;
+const fmt = ([x, y]: Point) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+
+const polar = (degrees: number, radius: number): Point => [
+  CENTER + radius * Math.cos(toRadians(degrees)),
+  CENTER + radius * Math.sin(toRadians(degrees)),
+];
+
+/** Polar angle of a point, unwrapped to sit at or after `from`. */
+const angleAfter = ([x, y]: Point, from: number) => {
+  let angle = toDegrees(Math.atan2(y - CENTER, x - CENTER));
+  while (angle < from) angle += 360;
+  return angle;
+};
+
+type Arrow = {
+  /** Filled arrow body. */
+  path: string;
+  /** Places the icon box inside the head: re-origin, scale, position. */
+  iconTransform: string;
+  /** Angular span of the head, barb to tip -- what the cycle closer clips to. */
+  headStart: number;
+  tipAngle: number;
+};
+
+const buildArrow = (tailAngle: number): Arrow => {
+  const tipAngle = tailAngle + ARROW_SWEEP;
+  // The head's axis is a chord of the midline, so its base midpoint sits back
+  // from the tip by the angle that chord subtends.
+  const baseAngle =
+    tipAngle - 2 * toDegrees(Math.asin(HEAD_LENGTH / (2 * MIDLINE_RADIUS)));
+  const base = polar(baseAngle, MIDLINE_RADIUS);
+  const tip = polar(tipAngle, MIDLINE_RADIUS);
+  const axisLength = Math.hypot(tip[0] - base[0], tip[1] - base[1]);
+  const axis: Point = [
+    (tip[0] - base[0]) / axisLength,
+    (tip[1] - base[1]) / axisLength,
+  ];
+  // Perpendicular to the axis, pointing away from the centre.
+  const normal: Point =
+    axis[1] * (base[0] - CENTER) - axis[0] * (base[1] - CENTER) > 0
+      ? [axis[1], -axis[0]]
+      : [-axis[1], axis[0]];
+  const along = (from: Point, dir: Point, distance: number): Point => [
+    from[0] + dir[0] * distance,
+    from[1] + dir[1] * distance,
+  ];
+  const outerBarb = along(base, normal, HEAD_HALF_WIDTH);
+  const innerBarb = along(base, normal, -HEAD_HALF_WIDTH);
+
+  // The band tapers linearly in angle from the tail to the head's base, and
+  // side is +1 for the outer edge, -1 for the inner one.
+  const taper =
+    (HEAD_BASE_HALF_WIDTH - TAIL_HALF_WIDTH) / (baseAngle - tailAngle);
+  const edgeRadius = (side: number, angle: number) =>
+    MIDLINE_RADIUS + side * (TAIL_HALF_WIDTH + taper * (angle - tailAngle));
+  const edgePoint = (side: number, angle: number) =>
+    polar(angle, edgeRadius(side, angle));
+  /** d(edgePoint)/d(angle), per degree. */
+  const edgeTangent = (side: number, angle: number): Point => {
+    const r = edgeRadius(side, angle);
+    const cos = Math.cos(toRadians(angle));
+    const sin = Math.sin(toRadians(angle));
+    const dr = side * taper;
+    const k = toRadians(1);
+    return [dr * cos - r * k * sin, dr * sin + r * k * cos];
+  };
+
+  // Where an edge runs into the head's base line. Each edge crosses it once
+  // between tail and tip, so bisection on the side of the line finds it.
+  const meetBase = (side: number) => {
+    let lo = tailAngle;
+    let hi = tipAngle;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      const [x, y] = edgePoint(side, mid);
+      if ((x - base[0]) * axis[0] + (y - base[1]) * axis[1] < 0) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+
+  // The edge as cubics, control points a third of the way along each end's
+  // tangent. On a spiral this gentle that is well inside a pixel.
+  const edgeCurve = (side: number, from: number, to: number) => {
+    const count = Math.ceil(Math.abs(to - from) / EDGE_SEGMENT);
+    const step = (to - from) / count;
+    let d = "";
+    for (let i = 0; i < count; i++) {
+      const a0 = from + i * step;
+      const a1 = a0 + step;
+      const c0 = along(edgePoint(side, a0), edgeTangent(side, a0), step / 3);
+      const c1 = along(edgePoint(side, a1), edgeTangent(side, a1), -step / 3);
+      d += `C${fmt(c0)} ${fmt(c1)} ${fmt(edgePoint(side, a1))}`;
+    }
+    return d;
+  };
+
+  const outerMeet = meetBase(1);
+  const innerMeet = meetBase(-1);
+  const path =
+    `M${fmt(edgePoint(1, tailAngle))}` +
+    edgeCurve(1, tailAngle, outerMeet) +
+    `L${fmt(outerBarb)}L${fmt(tip)}L${fmt(innerBarb)}` +
+    `L${fmt(edgePoint(-1, innerMeet))}` +
+    edgeCurve(-1, innerMeet, tailAngle) +
+    "Z";
+
+  const icon = along(base, axis, ICON_INSET);
+  return {
+    path,
+    iconTransform: `translate(${fmt(icon)}) scale(${ICON_SCALE}) translate(-12 -12)`,
+    headStart: Math.min(
+      angleAfter(outerBarb, tailAngle),
+      angleAfter(innerBarb, tailAngle),
+    ),
+    tipAngle,
+  };
+};
+
+/** Indexed the same as STEPS. */
+const ARROWS = STEPS.map((step) => buildArrow(step.tailAngle));
+
+/**
+ * The wedge the cycle closer is re-stamped through: from just behind its
+ * rearmost barb to just past its tip, out past the ring. Always under 180deg
+ * and clockwise, so large-arc 0, sweep 1.
+ */
+const CYCLE_CLOSER_CLIP = (() => {
+  const closer = ARROWS[STEPS.findIndex((s) => s.id === CYCLE_CLOSER_ID)];
+  const from = polar(closer.headStart - 3, CENTER);
+  const to = polar(closer.tipAngle + 2, CENTER);
+  return `M${CENTER} ${CENTER} L${fmt(from)} A${CENTER} ${CENTER} 0 0 1 ${fmt(to)} Z`;
+})();
+
+/* --- Reveal geometry ---------------------------------------------------- */
+
 /**
  * Each arrow is unmasked by a fat arc stroked along the midline, so the reveal
  * front is a radial line sweeping tail -> head. The stroke has to be wide
  * enough to clear the widest part of the arrow, which is the head barbs at
- * r=138.6 and r=270.7 -- 150 covers r=129..279 with room to spare.
+ * r=154 and r=254.4 -- 150 covers r=129..279 with room to spare.
  */
 const REVEAL_BAND = 150;
 /** Degrees of slack at both ends so the butt caps never clip the tail or tip. */
 const REVEAL_PAD = 3;
-
-const polar = (degrees: number, radius: number) => {
-  const radians = (degrees * Math.PI) / 180;
-  return [
-    CENTER + radius * Math.cos(radians),
-    CENTER + radius * Math.sin(radians),
-  ];
-};
 
 /** Midline arc spanning one arrow, from just behind its tail to past its tip. */
 const revealArc = (tailAngle: number) => {
@@ -193,11 +327,11 @@ const pathLength = (_: number, el: SVGPathElement) => el.getTotalLength();
 
 /**
  * Where each step's icon starts drawing, relative to the end of its own arrow
- * reveal: the barbs of the head are in view by ~62% of the sweep, so starting
- * the icon 0.3 before the reveal lands puts it inside a head that already
- * exists.
+ * reveal: the rear barb of the head is in view by ~73% of the sweep, so
+ * starting the icon 0.25 before the reveal lands puts it inside a head that
+ * already exists.
  */
-const ICON_LEAD = 0.3;
+const ICON_LEAD = 0.25;
 /** Timeline units an icon takes to draw itself. */
 const ICON_DRAW = 0.5;
 /** Timeline units an arrow takes to wipe from its tail to its tip. */
@@ -370,11 +504,11 @@ const CYCLE_HOLD = 0.6;
  * of a side effect of how tall the heading happens to wrap.
  *
  * The scrub maps the timeline's whole length onto this distance, so the hold
- * is paid for out of it unless the distance grows to match: five steps of 1.2
- * plus CYCLE_HOLD is 6.6 units, at the ~333px per unit the cycle was already
+ * is paid for out of it unless the distance grows to match: five steps of 1.25
+ * plus CYCLE_HOLD is 6.85 units, at the ~333px per unit the cycle was already
  * being read at.
  */
-const SCROLL_DISTANCE = 2200;
+const SCROLL_DISTANCE = 2280;
 const PIN_TOP_OFFSET = 32; // 2rem
 const PIN_TOP_OFFSET_NARROW = 0;
 
@@ -583,8 +717,8 @@ export const ShortFormProcess = () => {
             stepStart,
           );
           // ...and the icon draws itself over the last stretch, which is exactly
-          // when the head it sits in comes into view (the barbs start at ~62% of
-          // the sweep, the tip lands at 100%).
+          // when the head it sits in comes into view (the rear barb arrives at
+          // ~73% of the sweep, the tip lands at 100%).
           const iconStart = stepStart + ARROW_DRAW - ICON_LEAD;
           // Scrub runs this backwards too, and GSAP reverts a .set() on reverse,
           // so the icon hides itself again when you scroll back up.
@@ -674,7 +808,7 @@ export const ShortFormProcess = () => {
                 }}
                 id={`cycle-arrow-${step.id}`}
                 className="cycle-diagram__arrow"
-                d={step.arrow}
+                d={ARROWS[index].path}
                 mask={`url(#cycle-reveal-${step.id})`}
               />
             ))}
@@ -697,7 +831,7 @@ export const ShortFormProcess = () => {
             strokeLinejoin="round"
           >
             {STEPS.map((step, i) => (
-              <g key={`icon-${step.id}`} transform={step.iconTransform}>
+              <g key={`icon-${step.id}`} transform={ARROWS[i].iconTransform}>
                 <path
                   ref={(el) => {
                     iconRefs.current[i] = el;
