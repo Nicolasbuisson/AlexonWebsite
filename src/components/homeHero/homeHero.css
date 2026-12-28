@@ -3,6 +3,15 @@ body {
   overflow: hidden;
 }
 
+/* hide the cursor while the intro plays. The class is toggled from the
+   timeline rather than set on body here, because this stylesheet stays loaded
+   after navigating away. Every element is covered, since anything with its own
+   cursor (the hero button's pointer) would otherwise show through */
+html.home-intro-playing,
+html.home-intro-playing * {
+  cursor: none !important;
+}
+
 .home-hero-section {
   display: grid;
   grid-template-columns: 1fr;

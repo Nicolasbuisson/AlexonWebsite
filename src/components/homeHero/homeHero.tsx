@@ -108,6 +108,17 @@ export const HomeHero = () => {
       const previousScrollRestoration = history.scrollRestoration;
       history.scrollRestoration = "manual";
 
+      // hidden from here rather than when the timeline starts, so the cursor
+      // doesn't show during the image wait and the start delay
+      const INTRO_PLAYING_CLASS = "home-intro-playing";
+      const hideCursor = () => {
+        document.documentElement.classList.add(INTRO_PLAYING_CLASS);
+      };
+      const showCursor = () => {
+        document.documentElement.classList.remove(INTRO_PLAYING_CLASS);
+      };
+      hideCursor();
+
       // drop the css transform that parks the column below the fold for the
       // first paint, so the rects below read layout positions and not the
       // parked ones. We are inside useLayoutEffect, so nothing paints between
@@ -404,10 +415,11 @@ export const HomeHero = () => {
         "<", // start at same time as heroText animation
       );
 
-      // 9. Enable scroll
+      // 9. Enable scroll and show the cursor again
       tl.call(
         () => {
           enableScroll();
+          showCursor();
           gsap.set(document.body, {
             overflow: "auto",
           });
@@ -436,6 +448,8 @@ export const HomeHero = () => {
         cancelled = true;
         tl.kill();
         history.scrollRestoration = previousScrollRestoration;
+        // in case the page is left mid-intro
+        showCursor();
       };
     }
   }, []);
