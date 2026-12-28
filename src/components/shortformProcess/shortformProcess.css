@@ -1,6 +1,8 @@
 .shortform-process-container h2 {
   line-height: 1;
   text-wrap: balance;
+  text-align: center;
+  margin-block-end: 3rem;
 }
 
 .shortform-process-container h2 span {
@@ -8,49 +10,50 @@
   color: var(--clr-accent);
 }
 
+/* Narrow screens: the ring, with the carousel under it. */
 .shortform-process-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4rem;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  gap: 2rem;
 }
 
 .cycle-diagram {
   display: block;
-  width: 600px;
+  width: 400px;
   max-width: 100%;
   height: auto;
-  /* viewBox units per screen px: the 600-unit viewBox over the width the SVG
-     is drawn at. Stroke widths are multiplied by it so they hold the same
-     on-screen weight at every layout instead of shrinking with the diagram. */
-  --stroke-k: 1;
+  /* Hidden until the cycle starts, which fades it in. Set here rather than
+     from the component so the server-rendered page does not flash the ring
+     fully drawn before the script runs. */
+  opacity: 0;
 }
 
-/* On-screen weights, in px. Set on the groups rather than the paths so the
-   <use> re-stamp of the cycle closer inherits it like the arrows it copies. */
-.cycle-diagram__arrows {
-  stroke-width: calc(1.25 * var(--stroke-k));
+/* Widths are in viewBox units, so they scale with the diagram. */
+.cycle-diagram__ring {
+  fill: none;
+  stroke: var(--clr-accent);
+  stroke-width: 4;
 }
 
-/* --icon-scale comes from ICON_SCALE in the component. The icon transform
-   scales the stroke along with the path, so it is divided back out here. */
-.cycle-diagram__icons {
-  stroke-width: calc(1.5 * var(--stroke-k) / var(--icon-scale));
+/* Hidden until the line reaches it. */
+.cycle-diagram__point {
+  fill: var(--clr-accent);
+  stroke: var(--clr-accent);
+  stroke-width: 3;
+  opacity: 0;
 }
 
-/* One cell, every card in it: both layouts offset the cards from that cell by
-   transform -- a stack on wide screens, a carousel on narrow ones -- so their
-   resting position has to be the same spot rather than a column of five.
-   Stretching them to the row's height (the default, and what the tallest card
-   sets) is what keeps the stack's steps even, since a card that sized itself
-   to its own text would show a different amount of the one beneath it. */
+/* One cell, every card in it: the carousel offsets the cards from that cell
+   by transform, so their resting position has to be the same spot. */
 .shortform-process-cards-container {
   display: grid;
-  align-content: center;
   justify-items: center;
+  width: 100%;
 }
 
-/* Opaque, because the stack relies on each card hiding the body of the one it
-   lands on. --card-background is a gradient, so there is nothing behind it. */
+/* Opaque, because cards pass over one another in the carousel.
+   --card-background is a gradient, so there is nothing behind it. */
 .shortform-process-card {
   grid-area: 1 / 1;
   width: 100%;
@@ -61,16 +64,41 @@
   border-radius: 12px;
 }
 
-.shortform-process-card-title {
-  font-size: var(--fs-h4);
-  margin-bottom: 0.5rem;
-  font-weight: 500;
+.shortform-process-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+  color: var(--clr-accent);
 }
 
-.shortform-process-card-title span {
-  font-size: inherit;
-  font-weight: inherit;
-  color: var(--clr-accent);
+/* Bigger than the label, but faded so it does not compete with it. Line
+   height 1 keeps the header row exactly one number tall. */
+.shortform-process-card-header span {
+  color: inherit;
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: 1;
+  opacity: 0.66;
+}
+
+/* As tall as the number beside it, whatever size --fs-h3 resolves to. */
+.shortform-process-card-icon {
+  flex: none;
+  width: var(--fs-h3);
+  height: var(--fs-h3);
+}
+
+/* Lucide strokes are authored in its 24-unit box, so they would thicken as
+   the icon grows; this holds them at the stroke width in screen px. */
+.shortform-process-card-icon path {
+  vector-effect: non-scaling-stroke;
+}
+
+.shortform-process-card-title {
+  font-size: var(--fs-h4);
+  margin-bottom: 0.25rem;
+  font-weight: 500;
 }
 
 .shortform-process-card-description {
@@ -78,27 +106,107 @@
   text-wrap: pretty;
 }
 
-@media (width <= 940px) {
-  .shortform-process-container h2 {
-    text-align: center;
-  }
-  .shortform-process-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    place-items: center;
-    gap: 0rem;
-  }
-  .cycle-diagram {
-    display: block;
-    width: 400px;
-    max-width: 100%;
-    height: auto;
-    --stroke-k: 1.5; /* 600 / 400 */
-  }
-}
+/* Wide screens: every card beside its own point, outside the ring. Keep in
+   step with WIDE_LAYOUT in the component, which picks the animation.
 
-@media (940px <= width <= 1200px) {
-  .shortform-process-container h2 {
-    margin-block-end: 4rem;
+   Three columns: the diagram in the middle, and either side of it room for a
+   card plus its gap from the point. The diagram is as big as it can be without
+   squeezing those -- give or take --overflow, which the grid may spill into
+   the section's side padding by -- and short enough to leave room for the
+   card above it in the pinned viewport.
+
+   The card above the ring is in flow in its own row, so the grid sizes to it.
+   The side cards share the diagram's cell and are moved out onto their points
+   by relative offsets, which resolve against that cell -- that is, against the
+   diagram itself. */
+@media (width > 1200px) {
+  .shortform-process-grid {
+    --card-width: 22rem;
+    --card-gap: 1.5rem;
+    /* The hanging cards' top corner sits above their point, where the ring
+       has bulged out past it by up to ~37px, so they need more room. */
+    --card-gap-hanging: 3rem;
+    --side: calc(var(--card-width) + var(--card-gap));
+    /* Per side. The section pads by at least 6rem, so this stays on screen;
+       justify-content: center splits the overflow evenly. */
+    --overflow: 3rem;
+    /* From a card's top edge to the middle of its header row: border,
+       padding, half the row -- which the icon and number are both as tall
+       as. */
+    --card-header-middle: calc(2px + 1rem + var(--fs-h3) / 2);
+    /* The height term: the card above, the diagram and the cards hanging
+       below it add up to about 23rem plus 0.88 of the diagram. */
+    grid-template-columns:
+      var(--side)
+      min(
+        460px,
+        (100svh - 27rem) * 1.14,
+        100% - 2 * var(--side) + 2 * var(--overflow)
+      )
+      var(--side);
+    justify-content: center;
+    place-items: normal;
+    gap: 0;
+    /* The lower side cards hang from points near the bottom of the ring, so
+       they reach below it. Offsets do not take up space, so this does. */
+    padding-block-end: 7rem;
+  }
+
+  .cycle-diagram {
+    grid-area: 2 / 2;
+    width: 100%;
+    max-width: none;
+  }
+
+  .shortform-process-cards-container {
+    display: contents;
+  }
+
+  .shortform-process-card {
+    width: var(--card-width);
+    max-width: none;
+  }
+
+  .shortform-process-card--top {
+    grid-area: 1 / 2;
+    justify-self: center;
+    align-self: end;
+    margin-block-end: 1rem;
+  }
+
+  /* --x / --y are the point's centre as a fraction of the diagram. These put
+     the card's near edge --card-gap out from the point and its top edge level
+     with it; the component's yPercent then centres it there. */
+  .shortform-process-card--right,
+  .shortform-process-card--left {
+    grid-area: 2 / 2;
+    align-self: start;
+    position: relative;
+    top: calc(var(--y) * 100%);
+  }
+
+  /* The lower cards are not centred but hang from their point, with the icon
+     level with it, which keeps them clear of the ring: above those points it
+     bulges out towards the card, below them it curves away. */
+  .shortform-process-card--hanging {
+    top: calc(var(--y) * 100% - var(--card-header-middle));
+  }
+
+  .shortform-process-card--right {
+    justify-self: start;
+    left: calc(var(--x) * 100% + var(--card-gap));
+  }
+
+  .shortform-process-card--left {
+    justify-self: end;
+    right: calc((1 - var(--x)) * 100% + var(--card-gap));
+  }
+
+  .shortform-process-card--right.shortform-process-card--hanging {
+    left: calc(var(--x) * 100% + var(--card-gap-hanging));
+  }
+
+  .shortform-process-card--left.shortform-process-card--hanging {
+    right: calc((1 - var(--x)) * 100% + var(--card-gap-hanging));
   }
 }
