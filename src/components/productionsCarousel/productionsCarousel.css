@@ -20,3 +20,19 @@
 .production-carousel>.production-carousel-card:hover .production-carousel-card-logo {
     translate: 0 -1rem;
 }
+
+/* viewfinder frame, only where hover is possible (matches the projects grid) */
+@media (width > 480px) {
+    .production-carousel>.production-carousel-card:hover {
+
+        & .production-carousel-card-video,
+        & .production-carousel-card-img {
+            transform: scale(var(--frame-media-scale));
+        }
+
+        & .viewfinder-frame {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+}

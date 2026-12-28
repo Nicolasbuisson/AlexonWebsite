@@ -1,6 +1,7 @@
 import "./productionsCarouselCard.css";
 import Image from "next/image";
 import Link from "next/link";
+import { ViewfinderFrame } from "../viewfinderFrame/viewfinderFrame";
 
 interface ProductionsCarouselCardProps {
   title: string;
@@ -19,7 +20,7 @@ export const ProductionsCarouselCard = (
   return (
     <Link
       href={`/productions/${route}`}
-      className="production-carousel-card"
+      className="production-carousel-card viewfinder-frame-host"
       onClick={() => window.scrollTo(0, 0)}
     >
       {videoSrc ? (
@@ -53,6 +54,8 @@ export const ProductionsCarouselCard = (
       ) : (
         <></>
       )}
+
+      <ViewfinderFrame />
     </Link>
   );
 };

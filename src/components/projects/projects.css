@@ -1,19 +1,6 @@
 .projects-grid {
   --grid-column-count: 3;
   --projects-animation-duration: 500ms;
-  /* frame-on-hover knobs. The media shrinks uniformly, so the space it opens
-     is (1 - scale) / 2 of each side — which is more pixels across the long
-     axis of a 16:9 card than down the short one. Inset percentages resolve
-     against the matching axis, so deriving the inset from the scale puts the
-     brackets exactly on the media's corners, and the pixel subtraction then
-     holds them the same distance off the media on all four sides. Set the gap
-     to 0 to have the brackets sit right on the media's edges. */
-  --frame-media-scale: 0.94;
-  --frame-gap: 4px;
-  --frame-inset: calc(
-    100% * (1 - var(--frame-media-scale)) / 2 - var(--frame-gap)
-  );
-  --frame-start-scale: 0.93;
 
   display: grid;
   grid-template-columns: repeat(var(--grid-column-count), 1fr);
@@ -62,56 +49,6 @@
     transform var(--projects-animation-duration);
 }
 
-/* viewfinder frame, same brackets as the home hero but without the crosshair */
-.projects-grid-card-frame {
-  --frame-corner-size: 1rem;
-  --frame-line-thickness: 1px;
-  position: absolute;
-  inset: var(--frame-inset);
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(var(--frame-start-scale));
-  transition:
-    opacity var(--projects-animation-duration),
-    transform var(--projects-animation-duration);
-}
-
-.projects-grid-card-frame-corner {
-  position: absolute;
-  width: var(--frame-corner-size);
-  height: var(--frame-corner-size);
-  border: 0 solid var(--clr-light);
-}
-
-.projects-grid-card-frame-corner.top-left {
-  top: 0;
-  left: 0;
-  border-top-width: var(--frame-line-thickness);
-  border-left-width: var(--frame-line-thickness);
-}
-
-.projects-grid-card-frame-corner.top-right {
-  top: 0;
-  right: 0;
-  border-top-width: var(--frame-line-thickness);
-  border-right-width: var(--frame-line-thickness);
-}
-
-.projects-grid-card-frame-corner.bottom-left {
-  bottom: 0;
-  left: 0;
-  border-bottom-width: var(--frame-line-thickness);
-  border-left-width: var(--frame-line-thickness);
-}
-
-.projects-grid-card-frame-corner.bottom-right {
-  bottom: 0;
-  right: 0;
-  border-bottom-width: var(--frame-line-thickness);
-  border-right-width: var(--frame-line-thickness);
-}
-
 .project-logo {
   object-fit: contain;
   place-self: center;
@@ -144,7 +81,7 @@
       transform: scale(var(--frame-media-scale));
     }
 
-    & .projects-grid-card-frame {
+    & .viewfinder-frame {
       opacity: 1;
       transform: scale(1);
     }

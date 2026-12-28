@@ -1,0 +1,66 @@
+/* set on the card so its media and the frame read the same knobs. The media
+   shrinks uniformly, so the space it opens is (1 - scale) / 2 of each side —
+   which is more pixels across the long axis of a wide card than down the short
+   one. Inset percentages resolve against the matching axis, so deriving the
+   inset from the scale puts the brackets exactly on the media's corners, and
+   the pixel subtraction then holds them the same distance off the media on all
+   four sides. Set the gap to 0 to have the brackets sit right on the media's
+   edges. */
+.viewfinder-frame-host {
+  --frame-animation-duration: 500ms;
+  --frame-media-scale: 0.94;
+  --frame-gap: 4px;
+  --frame-inset: calc(
+    100% * (1 - var(--frame-media-scale)) / 2 - var(--frame-gap)
+  );
+  --frame-start-scale: 0.93;
+}
+
+.viewfinder-frame {
+  --frame-corner-size: 1rem;
+  --frame-line-thickness: 1px;
+  position: absolute;
+  inset: var(--frame-inset);
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(var(--frame-start-scale));
+  transition:
+    opacity var(--frame-animation-duration),
+    transform var(--frame-animation-duration);
+}
+
+.viewfinder-frame-corner {
+  position: absolute;
+  width: var(--frame-corner-size);
+  height: var(--frame-corner-size);
+  border: 0 solid var(--clr-light);
+}
+
+.viewfinder-frame-corner.top-left {
+  top: 0;
+  left: 0;
+  border-top-width: var(--frame-line-thickness);
+  border-left-width: var(--frame-line-thickness);
+}
+
+.viewfinder-frame-corner.top-right {
+  top: 0;
+  right: 0;
+  border-top-width: var(--frame-line-thickness);
+  border-right-width: var(--frame-line-thickness);
+}
+
+.viewfinder-frame-corner.bottom-left {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: var(--frame-line-thickness);
+  border-left-width: var(--frame-line-thickness);
+}
+
+.viewfinder-frame-corner.bottom-right {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: var(--frame-line-thickness);
+  border-right-width: var(--frame-line-thickness);
+}

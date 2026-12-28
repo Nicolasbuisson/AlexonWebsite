@@ -13,6 +13,7 @@
 
 .production-carousel-card-img {
     z-index: 1;
+    transition: transform var(--production-carousel-animation-duration);
 }
 
 .production-carousel-card-video {
@@ -22,6 +23,7 @@
     height: 100%;
     width: 100%;
     object-fit: cover;
+    transition: transform var(--production-carousel-animation-duration);
 }
 
 .production-carousel-card-logo {

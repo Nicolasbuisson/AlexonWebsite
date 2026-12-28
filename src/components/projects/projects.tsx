@@ -3,6 +3,7 @@ import Link from "next/link";
 import "./projects.css";
 import Image from "next/image";
 import { useEffect, useMemo } from "react";
+import { ViewfinderFrame } from "../viewfinderFrame/viewfinderFrame";
 
 interface IProps {
   projects: WorkItemProps[];
@@ -105,7 +106,7 @@ export const Projects = (props: IProps) => {
           <Link
             href={`/productions/${project.route}`}
             className={`projects-grid-card stacked${
-              frameOnHover ? " frame-on-hover" : ""
+              frameOnHover ? " frame-on-hover viewfinder-frame-host" : ""
             }`}
             key={"projects-grid-card-" + project.title}
           >
@@ -144,12 +145,7 @@ export const Projects = (props: IProps) => {
               <></>
             )}
             {frameOnHover ? (
-              <span className="projects-grid-card-frame" aria-hidden="true">
-                <span className="projects-grid-card-frame-corner top-left"></span>
-                <span className="projects-grid-card-frame-corner top-right"></span>
-                <span className="projects-grid-card-frame-corner bottom-left"></span>
-                <span className="projects-grid-card-frame-corner bottom-right"></span>
-              </span>
+              <ViewfinderFrame />
             ) : (
               <></>
             )}
