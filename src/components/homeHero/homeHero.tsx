@@ -99,6 +99,15 @@ export const HomeHero = () => {
       const allCardsExceptLast = cards.slice(0, -1);
       const lastCard = cards[cards.length - 1];
 
+      // the intro locks scroll wherever the page is, so it must start at the
+      // top. Chrome restores the old scroll position on reload by default, and
+      // the overflow: hidden on body doesn't stop it, since a restore is a
+      // programmatic scroll. The mode is saved on the history entry, so it is
+      // already "manual" when the page reloads, before any of our JS runs.
+      // Put back on unmount so other pages keep their back/forward restoration.
+      const previousScrollRestoration = history.scrollRestoration;
+      history.scrollRestoration = "manual";
+
       // drop the css transform that parks the column below the fold for the
       // first paint, so the rects below read layout positions and not the
       // parked ones. We are inside useLayoutEffect, so nothing paints between
@@ -426,6 +435,7 @@ export const HomeHero = () => {
       return () => {
         cancelled = true;
         tl.kill();
+        history.scrollRestoration = previousScrollRestoration;
       };
     }
   }, []);
